@@ -193,7 +193,7 @@
         color: var(--primary-color);
       }
 
-      /* Hero Section - UPDATED */
+      /* Hero Section */
       .hero {
         height: 100vh;
         padding-top: 80px; /* Offset for fixed navbar */
@@ -288,6 +288,86 @@
         color: var(--gray-color);
         line-height: 1.6;
       }
+      
+      /* ================================== */
+      /* == NEW CSS FOR AR SECTION START == */
+      /* ================================== */
+
+      .ar-container {
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+        margin-bottom: 4rem; /* Space between the two parts */
+      }
+
+      .ar-text {
+        flex: 1;
+      }
+
+      .ar-text h3 {
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+      }
+
+      .ar-image {
+        flex: 1;
+        max-width: 500px;
+      }
+
+      .ar-image img {
+        width: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Styling for Part 2: Benefits Section */
+      .subsection-title {
+        text-align: center;
+        font-size: 2rem;
+        color: var(--dark-color);
+        margin-bottom: 3rem;
+      }
+
+      .benefits-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+
+      .benefit-card {
+        background: var(--light-color);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+
+      .benefit-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      }
+
+      .benefit-icon {
+        font-size: 3rem; /* Makes the emoji icon larger */
+        margin-bottom: 1rem;
+      }
+
+      .benefit-card h4 {
+        font-size: 1.2rem;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .benefit-card p {
+        color: var(--gray-color);
+        line-height: 1.6;
+      }
+      
+      /* ================================ */
+      /* == NEW CSS FOR AR SECTION END == */
+      /* ================================ */
 
       /* Blog Section */
       .blog-grid {
@@ -478,6 +558,12 @@
       }
 
       /* Responsive Design */
+      @media (max-width: 992px) {
+        .benefits-grid {
+          grid-template-columns: 1fr; /* Stack cards on top of each other */
+        }
+      }
+
       @media (max-width: 768px) {
         .nav-links {
           display: none;
@@ -505,6 +591,11 @@
 
         .search-box:focus {
           width: 180px;
+        }
+
+        .ar-container {
+          flex-direction: column; /* Stack image and text */
+          gap: 2rem;
         }
 
         .heritage-grid,
@@ -656,14 +747,72 @@
 
     <section class="section" id="heritage">
       <h2 class="section-title" data-key="heritage.title">Heritage Sites</h2>
-      <div class="heritage-grid" id="heritageGrid">
-        </div>
+      <div class="heritage-grid" id="heritageGrid"></div>
     </section>
 
+    <section class="section" id="ar-feature" style="background: var(--light-gray)">
+      <div class="section" style="padding-top: 0; padding-bottom: 0">
+        <div class="ar-part-1">
+          <h2 class="section-title" data-key="ar.title">
+            Experience Heritage in AR
+          </h2>
+          <div class="ar-container">
+            <div class="ar-image">
+              <img
+                src="assets/images/hero/Ex_1.png"
+                alt="Augmented Reality on a smartphone showing a 3D model"
+              />
+            </div>
+            <div class="ar-text">
+              <h3 data-key="ar.subtitle">A New Dimension of Exploration</h3>
+              <p data-key="ar.p1">
+                Integrating an Augmented Reality (AR) based model on this website
+                would offer an unparalleled and deeply engaging way for visitors to
+                explore the rich cultural heritage of Odisha's temples, such as
+                the magnificent Konark Sun Temple. This technology transcends
+                traditional image galleries by overlaying interactive, 3D digital
+                information onto the real world through a smartphone or tablet.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ar-part-2">
+          <h3 class="subsection-title" data-key="ar.benefitsTitle">
+            Discover the Advantages
+          </h3>
+          <div class="benefits-grid">
+            <div class="benefit-card">
+              <div class="benefit-icon">🏛️</div>
+              <h4 data-key="ar.benefit1Title">Immersive Exploration</h4>
+              <p data-key="ar.benefit1Desc">
+                Virtually "walk through" the temple and examine intricate details
+                from every angle, bringing history to life right in your own space.
+              </p>
+            </div>
+            <div class="benefit-card">
+              <div class="benefit-icon">💡</div>
+              <h4 data-key="ar.benefit2Title">Interactive Learning</h4>
+              <p data-key="ar.benefit2Desc">
+                Access a wealth of information through interactive hotspots that
+                reveal the stories and secrets behind the magnificent carvings.
+              </p>
+            </div>
+            <div class="benefit-card">
+              <div class="benefit-icon">🌍</div>
+              <h4 data-key="ar.benefit3Title">Global Preservation</h4>
+              <p data-key="ar.benefit3Desc">
+                Captivate a global audience and play a crucial role in preserving
+                the glorious history of Odisha's heritage for future generations.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="section" id="blog">
       <h2 class="section-title" data-key="blog.title">Latest Articles</h2>
-      <div class="blog-grid" id="blogGrid">
-        </div>
+      <div class="blog-grid" id="blogGrid"></div>
     </section>
 
     <div class="social-share">
@@ -681,8 +830,7 @@
     <div class="modal" id="heritageModal">
       <div class="modal-content">
         <button class="modal-close" id="modalClose">&times;</button>
-        <div id="modalBody">
-          </div>
+        <div id="modalBody"></div>
       </div>
     </div>
 
@@ -822,7 +970,7 @@
         },
       ];
 
-      // Translation data - UPDATED (removed hero section keys)
+      // Translation data
       const translations = {
         en: {
           siteName: "Odisha Heritage Explorer",
@@ -833,6 +981,18 @@
           },
           heritage: {
             title: "Heritage Sites",
+          },
+          ar: {
+            title: "Experience Heritage in AR",
+            subtitle: "A New Dimension of Exploration",
+            p1: "Integrating an Augmented Reality (AR) based model on this website would offer an unparalleled and deeply engaging way for visitors to explore the rich cultural heritage of Odisha's temples, such as the magnificent Konark Sun Temple. This technology transcends traditional image galleries by overlaying interactive, 3D digital information onto the real world through a smartphone or tablet.",
+            benefitsTitle: "Discover the Advantages",
+            benefit1Title: "Immersive Exploration",
+            benefit1Desc: "Virtually \"walk through\" the temple and examine intricate details from every angle, bringing history to life right in your own space.",
+            benefit2Title: "Interactive Learning",
+            benefit2Desc: "Access a wealth of information through interactive hotspots that reveal the stories and secrets behind the magnificent carvings.",
+            benefit3Title: "Global Preservation",
+            benefit3Desc: "Captivate a global audience and play a crucial role in preserving the glorious history of Odisha's heritage for future generations."
           },
           blog: {
             title: "Latest Articles",
@@ -870,6 +1030,18 @@
           heritage: {
             title: "विरासत स्थल",
           },
+          ar: {
+            title: "ऑगमेंटेड रियलिटी में विरासत का अनुभव करें",
+            subtitle: "अन्वेषण का एक नया आयाम",
+            p1: "इस वेबसाइट पर ऑगमेंटेड रियलिटी (एआर) आधारित मॉडल को एकीकृत करना आगंतुकों को ओडिशा के मंदिरों की समृद्ध सांस्कृतिक विरासत, जैसे कि शानदार कोणार्क सूर्य मंदिर, का पता लगाने का एक अनूठा और गहरा आकर्षक तरीका प्रदान करेगा। यह तकनीक स्मार्टफोन या टैबलेट के माध्यम से वास्तविक दुनिया पर इंटरैक्टिव, 3डी डिजिटल जानकारी को ओवरले करके पारंपरिक छवि दीर्घाओं से आगे निकल जाती है।",
+            benefitsTitle: "फायदे खोजें",
+            benefit1Title: "गहन अन्वेषण",
+            benefit1Desc: "मंदिर में वस्तुतः 'घूमें' और हर कोण से जटिल विवरणों की जांच करें, इतिहास को अपने ही स्थान पर जीवंत करें।",
+            benefit2Title: "इंटरैक्टिव लर्निंग",
+            benefit2Desc: "इंटरैक्टिव हॉटस्पॉट के माध्यम से ढेर सारी जानकारी तक पहुंचें जो शानदार नक्काशी के पीछे की कहानियों और रहस्यों को उजागर करती है।",
+            benefit3Title: "वैश्विक संरक्षण",
+            benefit3Desc: "एक वैश्विक दर्शक वर्ग को आकर्षित करें और भविष्य की पीढ़ियों के लिए ओडिशा की विरासत के गौरवशाली इतिहास को संरक्षित करने में महत्वपूर्ण भूमिका निभाएं।"
+          },
           blog: {
             title: "नवीनतम लेख",
           },
@@ -905,6 +1077,18 @@
           },
           heritage: {
             title: "ଐତିହ୍ୟ ସ୍ଥାନ",
+          },
+          ar: {
+            title: "ଅଗମେଣ୍ଟେଡ୍ ରିଅଲିଟିରେ ଐତିହ୍ୟର ଅନୁଭବ କରନ୍ତୁ",
+            subtitle: "ଅନୁସନ୍ଧାନର ଏକ ନୂତନ ଦିଗ",
+            p1: "ଏହି ୱେବସାଇଟରେ ଏକ ଅଗମେଣ୍ଟେଡ୍ ରିଅଲିଟି (AR) ଆଧାରିତ ମଡେଲ୍ ଏକୀକରଣ କରିବା ପରିଦର୍ଶକମାନଙ୍କୁ ଓଡ଼ିଶାର ମନ୍ଦିରଗୁଡ଼ିକର ସମୃଦ୍ଧ ସାଂସ୍କୃତିକ ଐତିହ୍ୟ, ଯେପରିକି ଭବ୍ୟ କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର, ଅନୁସନ୍ଧାନ କରିବା ପାଇଁ ଏକ ଅଦ୍ୱିତୀୟ ଏବଂ ଗଭୀର ଆକର୍ଷଣୀୟ ଉପାୟ ପ୍ରଦାନ କରିବ। ଏହି ଟେକ୍ନୋଲୋଜି ସ୍ମାର୍ଟଫୋନ୍ କିମ୍ବା ଟାବଲେଟ୍ ମାଧ୍ୟମରେ ବାସ୍ତବ ଦୁନିଆ ଉପରେ ଇଣ୍ଟରାକ୍ଟିଭ୍, 3D ଡିଜିଟାଲ୍ ସୂଚନାକୁ ଓଭରଲେ କରି ପାରମ୍ପାରିକ ଛବି ଗ୍ୟାଲେରୀକୁ ଅତିକ୍ରମ କରେ।",
+            benefitsTitle: "ସୁବିଧାଗୁଡ଼ିକୁ ଆବିଷ୍କାର କରନ୍ତୁ",
+            benefit1Title: "ନିମଜ୍ଜିତ ଅନୁସନ୍ଧାନ",
+            benefit1Desc: "ମନ୍ଦିର ଦେଇ ଭର୍ଚୁଆଲ୍ ଭାବରେ 'ଚାଲନ୍ତୁ' ଏବଂ ପ୍ରତ୍ୟେକ କୋଣରୁ ଜଟିଳ ବିବରଣୀ ପରୀକ୍ଷା କରନ୍ତୁ, ଇତିହାସକୁ ଆପଣଙ୍କ ନିଜ ସ୍ଥାନରେ ଜୀବନ୍ତ କରନ୍ତୁ।",
+            benefit2Title: "ଇଣ୍ଟରାକ୍ଟିଭ୍ ଶିକ୍ଷା",
+            benefit2Desc: "ଇଣ୍ଟରାକ୍ଟିଭ୍ ହଟସ୍ପଟ୍ ମାଧ୍ୟମରେ ପ୍ରଚୁର ସୂଚନା ପାଆନ୍ତୁ ଯାହା ଭବ୍ୟ ଖୋଦନ ପଛରେ ଥିବା କାହାଣୀ ଏବଂ ରହସ୍ୟକୁ ପ୍ରକାଶ କରେ।",
+            benefit3Title: "ବିଶ୍ୱ ସଂରକ୍ଷଣ",
+            benefit3Desc: "ଏକ ବିଶ୍ୱ ଦର୍ଶକଙ୍କୁ ଆକର୍ଷିତ କରନ୍ତୁ ଏବଂ ଓଡ଼ିଶାର ଐତିହ୍ୟର ଗୌରବମୟ ଇତିହାସକୁ ଭବିଷ୍ୟତ ପିଢି ପାଇଁ ସଂରକ୍ଷଣ କରିବାରେ ଏକ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଭୂମିକା ଗ୍ରହଣ କରନ୍ତୁ।"
           },
           blog: {
             title: "ନୂତନ ଲେଖା",
@@ -974,31 +1158,31 @@
         try {
           // Create service worker content dynamically
           const swContent = `
-                      const CACHE_NAME = 'odisha-heritage-v1';
-                      const urlsToCache = [
-                          '/',
-                          'style.css',
-                          'script.js',
-                          'manifest.json'
-                      ];
+                        const CACHE_NAME = 'odisha-heritage-v1';
+                        const urlsToCache = [
+                            '/',
+                            'style.css',
+                            'script.js',
+                            'manifest.json'
+                        ];
 
-                      self.addEventListener('install', event => {
-                          event.waitUntil(
-                              caches.open(CACHE_NAME)
-                                  .then(cache => cache.addAll(urlsToCache))
-                          );
-                      });
+                        self.addEventListener('install', event => {
+                            event.waitUntil(
+                                caches.open(CACHE_NAME)
+                                    .then(cache => cache.addAll(urlsToCache))
+                            );
+                        });
 
-                      self.addEventListener('fetch', event => {
-                          event.respondWith(
-                              caches.match(event.request)
-                                  .then(response => {
-                                      return response || fetch(event.request);
-                                  }
-                              )
-                          );
-                      });
-                  `;
+                        self.addEventListener('fetch', event => {
+                            event.respondWith(
+                                caches.match(event.request)
+                                    .then(response => {
+                                        return response || fetch(event.request);
+                                    }
+                                )
+                            );
+                        });
+                    `;
 
           const swBlob = new Blob([swContent], {
             type: "application/javascript",
@@ -1097,7 +1281,7 @@
             key
           );
           if (translation) {
-            element.textContent = translation;
+            element.innerHTML = translation;
           }
         });
 
@@ -1142,18 +1326,18 @@
         grid.innerHTML = filteredData
           .map(
             (site) => `
-                  <div class="heritage-card fade-in" onclick="openHeritageModal(${
-                    site.id
-                  })">
-                      <img src="${site.image}" alt="${
+                        <div class="heritage-card fade-in" onclick="openHeritageModal(${
+                          site.id
+                        })">
+                            <img src="${site.image}" alt="${
               site.title[app.currentLanguage]
             }" loading="lazy">
-                      <div class="card-content">
-                          <h3>${site.title[app.currentLanguage]}</h3>
-                          <p>${site.description[app.currentLanguage]}</p>
-                      </div>
-                  </div>
-              `
+                            <div class="card-content">
+                                <h3>${site.title[app.currentLanguage]}</h3>
+                                <p>${site.description[app.currentLanguage]}</p>
+                            </div>
+                        </div>
+                    `
           )
           .join("");
       }
@@ -1172,23 +1356,23 @@
         grid.innerHTML = filteredData
           .map(
             (article) => `
-                  <div class="blog-card fade-in">
-                      <img src="${article.image}" alt="${
+                        <div class="blog-card fade-in">
+                            <img src="${article.image}" alt="${
               article.title[app.currentLanguage]
             }" loading="lazy">
-                      <div class="blog-content">
-                          <div class="blog-meta">By ${
-                            article.author
-                          } • ${formatDate(article.date)}</div>
-                          <h3 class="blog-title">${
-                            article.title[app.currentLanguage]
-                          }</h3>
-                          <p class="blog-excerpt">${
-                            article.excerpt[app.currentLanguage]
-                          }</p>
-                      </div>
-                  </div>
-              `
+                            <div class="blog-content">
+                                <div class="blog-meta">By ${
+                                  article.author
+                                } • ${formatDate(article.date)}</div>
+                                <h3 class="blog-title">${
+                                  article.title[app.currentLanguage]
+                                }</h3>
+                                <p class="blog-excerpt">${
+                                  article.excerpt[app.currentLanguage]
+                                }</p>
+                            </div>
+                        </div>
+                    `
           )
           .join("");
       }
@@ -1214,50 +1398,52 @@
         const modalBody = document.getElementById("modalBody");
 
         modalBody.innerHTML = `
-                  <h2>${site.title[app.currentLanguage]}</h2>
-                  <p style="margin-bottom: 1rem; color: var(--gray-color);">${
-                    site.description[app.currentLanguage]
-                  }</p>
-                  
-                  <div class="model-viewer-container">
-                      <model-viewer 
-                          src="${site.modelUrl}" 
-                          alt="${site.title[app.currentLanguage]} 3D Model"
-                          auto-rotate 
-                          camera-controls 
-                          loading="lazy"
-                          reveal="auto"
-                          style="background-color: #f0f0f0;">
-                          <div slot="progress-bar" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                              <div class="spinner"></div>
-                          </div>
-                      </model-viewer>
-                  </div>
-                  
-                  <div style="margin-top: 1rem;">
-                      <h3 data-key="modal.explore3d">${
-                        app.translations[app.currentLanguage].modal.explore3d
-                      }</h3>
-                      <p style="color: var(--gray-color); margin-bottom: 1rem;">Use your mouse to rotate and zoom the 3D model. On mobile, use touch gestures.</p>
-                  </div>
-                  
-                  <div style="margin-top: 2rem;">
-                      <h4 data-key="modal.share">${
-                        app.translations[app.currentLanguage].modal.share
-                      }</h4>
-                      <div class="social-share" style="margin-top: 1rem;">
-                          <a href="#" class="social-btn facebook" onclick="shareHeritage('facebook', ${id})">
-                              📘 Facebook
-                          </a>
-                          <a href="#" class="social-btn twitter" onclick="shareHeritage('twitter', ${id})">
-                              🐦 Twitter
-                          </a>
-                          <a href="#" class="social-btn whatsapp" onclick="shareHeritage('whatsapp', ${id})">
-                              📱 WhatsApp
-                          </a>
-                      </div>
-                  </div>
-              `;
+                            <h2>${site.title[app.currentLanguage]}</h2>
+                            <p style="margin-bottom: 1rem; color: var(--gray-color);">${
+                              site.description[app.currentLanguage]
+                            }</p>
+                            
+                            <div class="model-viewer-container">
+                                <model-viewer 
+                                    src="${site.modelUrl}" 
+                                    alt="${site.title[app.currentLanguage]} 3D Model"
+                                    auto-rotate 
+                                    camera-controls 
+                                    loading="lazy"
+                                    reveal="auto"
+                                    style="background-color: #f0f0f0;">
+                                    <div slot="progress-bar" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </model-viewer>
+                            </div>
+                            
+                            <div style="margin-top: 1rem;">
+                                <h3 data-key="modal.explore3d">${
+                                  app.translations[app.currentLanguage].modal
+                                    .explore3d
+                                }</h3>
+                                <p style="color: var(--gray-color); margin-bottom: 1rem;">Use your mouse to rotate and zoom the 3D model. On mobile, use touch gestures.</p>
+                            </div>
+                            
+                            <div style="margin-top: 2rem;">
+                                <h4 data-key="modal.share">${
+                                  app.translations[app.currentLanguage].modal
+                                    .share
+                                }</h4>
+                                <div class="social-share" style="margin-top: 1rem;">
+                                    <a href="#" class="social-btn facebook" onclick="shareHeritage('facebook', ${id})">
+                                        📘 Facebook
+                                    </a>
+                                    <a href="#" class="social-btn twitter" onclick="shareHeritage('twitter', ${id})">
+                                        🐦 Twitter
+                                    </a>
+                                    <a href="#" class="social-btn whatsapp" onclick="shareHeritage('whatsapp', ${id})">
+                                        📱 WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        `;
 
         modal.classList.add("active");
         document.body.style.overflow = "hidden";
@@ -1438,3 +1624,4 @@
     </script>
   </body>
 </html>
+what are the main colors used in this webpage, give me the hex codes, rgb and hsl values of it and the purpose it is used for
