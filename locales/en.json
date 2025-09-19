@@ -1,0 +1,16 @@
+{
+  "nav_home": "Home",
+  "nav_blog": "Blog",
+  "nav_scan_qr": "Scan QR",
+  "welcome_title": "Discover the Soul of Odisha",
+  "welcome_subtitle": "An immersive journey through time with Augmented Reality.",
+  "find_nearby": "Find Nearby Heritage",
+  "featured_sites": "Featured Heritage Sites",
+  "blog_title": "Stories & Articles",
+  "qr_title": "Scan a QR Code",
+  "ar_instructions": "Move your phone to find a surface.",
+  "nearby_alert": "You are near {{siteName}}!",
+  "launch_ar_tour": "Launch AR Tour",
+  "low_data_mode": "Low-Data Mode",
+  "high_contrast_mode": "High Contrast Mode"
+}

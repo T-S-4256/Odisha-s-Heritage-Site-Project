@@ -1,0 +1,16 @@
+{
+  "nav_home": "होम",
+  "nav_blog": "ब्लॉग",
+  "nav_scan_qr": "QR स्कैन करें",
+  "welcome_title": "ओडिशा की आत्मा की खोज करें",
+  "welcome_subtitle": "संवर्धित वास्तविकता के साथ समय के माध्यम से एक गहन यात्रा।",
+  "find_nearby": "आस-पास की विरासत खोजें",
+  "featured_sites": "विशेष रुप से प्रदर्शित विरासत स्थल",
+  "blog_title": "कहानियाँ और लेख",
+  "qr_title": "एक QR कोड स्कैन करें",
+  "ar_instructions": "सतह खोजने के लिए अपना फ़ोन घुमाएँ।",
+  "nearby_alert": "आप {{siteName}} के पास हैं!",
+  "launch_ar_tour": "AR टूर लॉन्च करें",
+  "low_data_mode": "लो-डेटा मोड",
+  "high_contrast_mode": "हाई कंट्रास्ट मोड"
+}

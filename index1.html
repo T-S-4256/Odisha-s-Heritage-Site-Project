@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Explore the rich heritage of Odisha through interactive 3D models and immersive content"
+    />
+    <title>Odisha Heritage Explorer</title>
+
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#FF6B35" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png" />
+
+    <script
+      type="module"
+      src="https://cdnjs.cloudflare.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"
+    ></script>
+
+    <style>
+      /* CSS Reset and Base Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #ff6b35;
+        --secondary-color: #f7931e;
+        --accent-color: #ffd23f;
+        --dark-color: #2d3436;
+        --light-color: #ffffff;
+        --gray-color: #636e72;
+        --light-gray: #f8f9fa;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--dark-color);
+        overflow-x: hidden;
+      }
+
+      /* Loading Spinner */
+      .loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--light-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid var(--light-gray);
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Navigation Styles */
+      .navbar {
+        background: var(--light-color);
+        padding: 1rem 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: all 0.3s ease;
+      }
+
+      .navbar.scrolled {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        text-decoration: none;
+      }
+
+      .logo::before {
+        content: "🏛️";
+        margin-right: 0.5rem;
+        font-size: 1.8rem;
+      }
+
+      .nav-links {
+        display: flex;
+        list-style: none;
+        align-items: center;
+        gap: 2rem;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--dark-color);
+        font-weight: 500;
+        transition: color 0.3s ease;
+        position: relative;
+      }
+
+      .nav-links a:hover {
+        color: var(--primary-color);
+      }
+
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--primary-color);
+        transition: width 0.3s ease;
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .language-switcher {
+        padding: 0.5rem;
+        border: 2px solid var(--primary-color);
+        border-radius: 5px;
+        background: var(--light-color);
+        color: var(--primary-color);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .language-switcher:hover {
+        background: var(--primary-color);
+        color: var(--light-color);
+      }
+
+      .search-container {
+        position: relative;
+        margin-left: 1rem;
+      }
+
+      .search-box {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--primary-color);
+        border-radius: 25px;
+        outline: none;
+        width: 200px;
+        transition: all 0.3s ease;
+      }
+
+      .search-box:focus {
+        width: 250px;
+        box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+      }
+
+      .mobile-menu {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--primary-color);
+      }
+
+      /* Hero Section - UPDATED */
+      .hero {
+        height: 100vh;
+        padding-top: 80px; /* Offset for fixed navbar */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--light-gray);
+      }
+
+      .sketchfab-embed-wrapper {
+        width: 90%;
+        height: 85%;
+        max-width: 1200px;
+        position: relative;
+      }
+
+      .sketchfab-embed-wrapper iframe {
+        width: 100%;
+        height: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Section Styles */
+      .section {
+        padding: 5rem 0;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+
+      .section-title {
+        font-size: 2.5rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        color: var(--dark-color);
+        position: relative;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: var(--primary-color);
+      }
+
+      /* Heritage Sites Grid */
+      .heritage-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .heritage-card {
+        background: var(--light-color);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .heritage-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .heritage-card img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+      }
+
+      .card-content {
+        padding: 1.5rem;
+      }
+
+      .card-content h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+        color: var(--dark-color);
+      }
+
+      .card-content p {
+        color: var(--gray-color);
+        line-height: 1.6;
+      }
+
+      /* Blog Section */
+      .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+      }
+
+      .blog-card {
+        background: var(--light-color);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .blog-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+
+      .blog-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .blog-content {
+        padding: 1.5rem;
+      }
+
+      .blog-meta {
+        color: var(--gray-color);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .blog-title {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        color: var(--dark-color);
+      }
+
+      .blog-excerpt {
+        color: var(--gray-color);
+        line-height: 1.6;
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 2000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .modal.active {
+        display: flex;
+        opacity: 1;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: var(--light-color);
+        border-radius: 15px;
+        padding: 2rem;
+        max-width: 90vw;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        transform: scale(0.7);
+        transition: transform 0.3s ease;
+      }
+
+      .modal.active .modal-content {
+        transform: scale(1);
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: var(--gray-color);
+        transition: color 0.3s ease;
+      }
+
+      .modal-close:hover {
+        color: var(--primary-color);
+      }
+
+      .model-viewer-container {
+        width: 100%;
+        height: 400px;
+        margin: 1rem 0;
+      }
+
+      model-viewer {
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+      }
+
+      /* Social Sharing */
+      .social-share {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin: 2rem 0;
+      }
+
+      .social-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.8rem 1.5rem;
+        text-decoration: none;
+        color: var(--light-color);
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .social-btn.facebook {
+        background: #1877f2;
+      }
+
+      .social-btn.twitter {
+        background: #1da1f2;
+      }
+
+      .social-btn.whatsapp {
+        background: #25d366;
+      }
+
+      .social-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Footer */
+      .footer {
+        background: var(--dark-color);
+        color: var(--light-color);
+        text-align: center;
+        padding: 3rem 0 2rem;
+        margin-top: 5rem;
+      }
+
+      .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        color: var(--light-color);
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .footer-links a:hover {
+        color: var(--primary-color);
+      }
+
+      .copyright {
+        border-top: 1px solid var(--gray-color);
+        padding-top: 1rem;
+        color: var(--gray-color);
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .nav-links {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          width: 100%;
+          background: var(--light-color);
+          flex-direction: column;
+          padding: 1rem 0;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          display: flex;
+        }
+
+        .mobile-menu {
+          display: block;
+        }
+
+        .search-box {
+          width: 150px;
+        }
+
+        .search-box:focus {
+          width: 180px;
+        }
+
+        .heritage-grid,
+        .blog-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .social-share {
+          flex-wrap: wrap;
+        }
+
+        .footer-links {
+          flex-direction: column;
+          gap: 1rem;
+        }
+      }
+
+      /* Utility Classes */
+      .hidden {
+        display: none !important;
+      }
+
+      .fade-in {
+        opacity: 0;
+        animation: fadeIn 0.6s ease-out forwards;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Install PWA Button */
+      .install-btn {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--primary-color);
+        color: var(--light-color);
+        border: none;
+        border-radius: 50px;
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+      }
+
+      .install-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <a href="#" class="logo" data-key="siteName"
+          >Odisha Heritage Explorer</a
+        >
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" data-key="nav.home">Home</a></li>
+          <li><a href="#heritage" data-key="nav.heritage">Heritage</a></li>
+          <li><a href="#blog" data-key="nav.blog">Blog</a></li>
+        </ul>
+
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <div class="search-container">
+            <input
+              type="text"
+              class="search-box"
+              id="searchBox"
+              data-key-placeholder="search.placeholder"
+              placeholder="Search..."
+            />
+          </div>
+
+          <select class="language-switcher" id="languageSwitcher">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+          </select>
+
+          <button class="mobile-menu" id="mobileMenu">☰</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero" id="home">
+      <div class="sketchfab-embed-wrapper">
+        <iframe
+          title="SUN TEMPLE KONARK"
+          frameborder="0"
+          allowfullscreen
+          mozallowfullscreen="true"
+          webkitallowfullscreen="true"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          xr-spatial-tracking
+          execution-while-out-of-viewport
+          execution-while-not-rendered
+          web-share
+          src="https://sketchfab.com/models/6cc905be2ae34e8091eb1eaa84a17738/embed"
+        >
+        </iframe>
+        <p
+          style="
+            font-size: 13px;
+            font-weight: normal;
+            margin: 5px;
+            color: #4a4a4a;
+            text-align: center;
+          "
+        >
+          <a
+            href="https://sketchfab.com/3d-models/sun-temple-konark-6cc905be2ae34e8091eb1eaa84a17738?utm_medium=embed&utm_campaign=share-popup&utm_content=6cc905be2ae34e8091eb1eaa84a17738"
+            target="_blank"
+            rel="nofollow"
+            style="font-weight: bold; color: #1caad9"
+          >
+            SUN TEMPLE KONARK
+          </a>
+          by
+          <a
+            href="https://sketchfab.com/moniln9?utm_medium=embed&utm_campaign=share-popup&utm_content=6cc905be2ae34e8091eb1eaa84a17738"
+            target="_blank"
+            rel="nofollow"
+            style="font-weight: bold; color: #1caad9"
+          >
+            moniln
+          </a>
+          on
+          <a
+            href="https://sketchfab.com?utm_medium=embed&utm_campaign=share-popup&utm_content=6cc905be2ae34e8091eb1eaa84a17738"
+            target="_blank"
+            rel="nofollow"
+            style="font-weight: bold; color: #1caad9"
+            >Sketchfab</a
+          >
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="heritage">
+      <h2 class="section-title" data-key="heritage.title">Heritage Sites</h2>
+      <div class="heritage-grid" id="heritageGrid">
+        </div>
+    </section>
+
+    <section class="section" id="blog">
+      <h2 class="section-title" data-key="blog.title">Latest Articles</h2>
+      <div class="blog-grid" id="blogGrid">
+        </div>
+    </section>
+
+    <div class="social-share">
+      <a href="#" class="social-btn facebook" onclick="shareOn('facebook')">
+        📘 <span data-key="social.facebook">Share on Facebook</span>
+      </a>
+      <a href="#" class="social-btn twitter" onclick="shareOn('twitter')">
+        🐦 <span data-key="social.twitter">Share on Twitter</span>
+      </a>
+      <a href="#" class="social-btn whatsapp" onclick="shareOn('whatsapp')">
+        📱 <span data-key="social.whatsapp">Share on WhatsApp</span>
+      </a>
+    </div>
+
+    <div class="modal" id="heritageModal">
+      <div class="modal-content">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <div id="modalBody">
+          </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href="#about" data-key="footer.about">About</a>
+          <a href="#contact" data-key="footer.contact">Contact</a>
+          <a href="#privacy" data-key="footer.privacy">Privacy Policy</a>
+          <a href="#terms" data-key="footer.terms">Terms of Service</a>
+        </div>
+        <div class="copyright">
+          <p data-key="footer.copyright">
+            © 2025 Odisha Heritage Explorer. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <button
+      class="install-btn hidden"
+      id="installBtn"
+      data-key="install.button"
+    >
+      📱 Install App
+    </button>
+
+    <script>
+      // Application State
+      const app = {
+        currentLanguage: "en",
+        translations: {},
+        heritageData: [],
+        blogData: [],
+        searchTerm: "",
+        deferredPrompt: null,
+      };
+
+      // Sample Data
+      const sampleHeritageData = [
+        {
+          id: 1,
+          title: {
+            en: "Konark Sun Temple",
+            hi: "कोणार्क सूर्य मंदिर",
+            or: "କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର",
+          },
+          description: {
+            en: "A 13th-century CE Sun temple dedicated to the Hindu Sun God Surya",
+            hi: "हिंदू सूर्य देव सूर्य को समर्पित 13वीं शताब्दी का सूर्य मंदिर",
+            or: "ହିନ୍ଦୁ ସୂର୍ଯ୍ୟ ଦେବ ସୂର୍ଯ୍ୟଙ୍କୁ ଉତ୍ସର୍ଗୀକୃତ ୧୩ ଶତାବ୍ଦୀର ସୂର୍ଯ୍ୟ ମନ୍ଦିର",
+          },
+          image: "assets/images/heritage/konark-sun-temple.jpg",
+          modelUrl: "assets/models/konark-sun-temple.glb",
+        },
+        {
+          id: 2,
+          title: {
+            en: "Jagannath Temple, Puri",
+            hi: "जगन्नाथ मंदिर, पुरी",
+            or: "ଜଗନ୍ନାଥ ମନ୍ଦିର, ପୁରୀ",
+          },
+          description: {
+            en: "One of the most sacred Hindu temples dedicated to Lord Jagannath",
+            hi: "भगवान जगन्नाथ को समर्पित सबसे पवित्र हिंदू मंदिरों में से एक",
+            or: "ପ୍ରଭୁ ଜଗନ୍ନାଥଙ୍କୁ ଉତ୍ସର୍ଗୀକୃତ ସବୁଠାରୁ ପବିତ୍ର ହିନ୍ଦୁ ମନ୍ଦିର",
+          },
+          image: "assets/images/heritage/jagannath.png",
+          modelUrl: "assets/models/konark-sun-temple.glb",
+        },
+        {
+          id: 3,
+          title: {
+            en: "Lingaraj Temple",
+            hi: "लिंगराज मंदिर",
+            or: "ଲିଙ୍ଗରାଜ ମନ୍ଦିର",
+          },
+          description: {
+            en: "Ancient temple dedicated to Lord Shiva in Bhubaneswar",
+            hi: "भुवनेश्वर में भगवान शिव को समर्पित प्राचीन मंदिर",
+            or: "ଭୁବନେଶ୍ୱରରେ ଭଗବାନ ଶିବଙ୍କୁ ଉତ୍ସର୍ଗୀକୃତ ପ୍ରାଚୀନ ମନ୍ଦିର",
+          },
+          image: "assets/images/heritage/lingaraj.jpg",
+          modelUrl: "assets/models/konark-sun-temple.glb",
+        },
+      ];
+
+      const sampleBlogData = [
+        {
+          id: 1,
+          title: {
+            en: "The Architectural Marvel of Konark",
+            hi: "कोणार्क का स्थापत्य चमत्कार",
+            or: "କୋଣାର୍କର ସ୍ଥାପତ୍ୟ ଚମତ୍କାର",
+          },
+          author: "Dr. Priya Patel",
+          date: "2025-01-15",
+          excerpt: {
+            en: `Exploring the intricate stone carvings and astronomical significance  <a href="https://en.wikipedia.org/wiki/Konark_Sun_Temple" >Read More..</a>`,
+            hi: "जटिल पत्थर की नक्काशी और खगोलीय महत्व की खोज...",
+            or: "ଜଟିଳ ପଥର ଖୋଦାଇ ଏବଂ ଜ୍ୟୋତିଷ ମହତ୍ତ୍ୱ ଅନ୍ୱେଷଣ...",
+          },
+          image: "assets/images/blog/Ar_1.png",
+        },
+        {
+          id: 2,
+          title: {
+            en: "Sacred Traditions of Jagannath",
+            hi: "जगन्नाथ की पवित्र परंपराएं",
+            or: "ଜଗନ୍ନାଥଙ୍କ ପବିତ୍ର ପରମ୍ପରା",
+          },
+          author: "Prof. Rajesh Kumar",
+          date: "2025-01-10",
+          excerpt: {
+            en: `Understanding the rich cultural heritage and festivals... <a href="https://www.shreejagannatha.in/" >Read More..</a>`,
+
+            hi: "समृद्ध सांस्कृतिक विरासत और त्योहारों को समझना...",
+            or: "ସମୃଦ୍ଧ ସାଂସ୍କୃତିକ ଐତିହ୍ୟ ଏବଂ ପର୍ବ ବୁଝିବା...",
+          },
+          image: "assets/images/blog/Ar_2.png",
+        },
+        {
+          id: 3,
+          title: {
+            en: `Digital Preservation of Heritage <a href="https://en.wikipedia.org/wiki/Digital_heritage" >Read More..</a>`,
+            hi: "विरासत का डिजिटल संरक्षण",
+            or: "ଐତିହ୍ୟର ଡିଜିଟାଲ୍ ସଂରକ୍ଷଣ",
+          },
+          author: "Dr. Meera Singh",
+          date: "2025-01-05",
+          excerpt: {
+            en: "How technology helps preserve ancient heritage for future generations...",
+            hi: "कैसे प्रौद्योगिकी भविष्य की पीढ़ियों के लिए प्राचीन विरासत को संरक्षित करने में मदद करती है...",
+            or: "କିପରି ଟେକ୍ନୋଲୋଜି ଭବିଷ୍ୟତ ପିଢ଼ି ପାଇଁ ପ୍ରାଚୀନ ଐତିହ୍ୟ ସଂରକ୍ଷଣ କରିବାରେ ସାହାଯ୍ୟ କରେ...",
+          },
+          image: "assets/images/blog/Ar_3.png",
+        },
+      ];
+
+      // Translation data - UPDATED (removed hero section keys)
+      const translations = {
+        en: {
+          siteName: "Odisha Heritage Explorer",
+          nav: {
+            home: "Home",
+            heritage: "Heritage",
+            blog: "Blog",
+          },
+          heritage: {
+            title: "Heritage Sites",
+          },
+          blog: {
+            title: "Latest Articles",
+          },
+          social: {
+            facebook: "Share on Facebook",
+            twitter: "Share on Twitter",
+            whatsapp: "Share on WhatsApp",
+          },
+          footer: {
+            about: "About",
+            contact: "Contact",
+            privacy: "Privacy Policy",
+            terms: "Terms of Service",
+            copyright: "© 2025 Odisha Heritage Explorer. All rights reserved.",
+          },
+          search: {
+            placeholder: "Search...",
+          },
+          install: {
+            button: "📱 Install App",
+          },
+          modal: {
+            explore3d: "Explore in 3D",
+            share: "Share this heritage site",
+          },
+        },
+        hi: {
+          siteName: "ओडिशा हेरिटेज एक्सप्लोरर",
+          nav: {
+            home: "होम",
+            heritage: "विरासत",
+            blog: "ब्लॉग",
+          },
+          heritage: {
+            title: "विरासत स्थल",
+          },
+          blog: {
+            title: "नवीनतम लेख",
+          },
+          social: {
+            facebook: "फेसबुक पर साझा करें",
+            twitter: "ट्विटर पर साझा करें",
+            whatsapp: "व्हाट्सएप पर साझा करें",
+          },
+          footer: {
+            about: "के बारे में",
+            contact: "संपर्क",
+            privacy: "गोपनीयता नीति",
+            terms: "सेवा की शर्तें",
+            copyright: "© 2025 ओडिशा हेरिटेज एक्सप्लोरर। सभी अधिकार सुरक्षित।",
+          },
+          search: {
+            placeholder: "खोजें...",
+          },
+          install: {
+            button: "📱 ऐप इंस्टॉल करें",
+          },
+          modal: {
+            explore3d: "3D में देखें",
+            share: "इस विरासत स्थल को साझा करें",
+          },
+        },
+        or: {
+          siteName: "ଓଡ଼ିଶା ହେରିଟେଜ୍ ଏକ୍ସପ୍ଲୋରର",
+          nav: {
+            home: "ହୋମ",
+            heritage: "ଐତିହ୍ୟ",
+            blog: "ବ୍ଲଗ",
+          },
+          heritage: {
+            title: "ଐତିହ୍ୟ ସ୍ଥାନ",
+          },
+          blog: {
+            title: "ନୂତନ ଲେଖା",
+          },
+          social: {
+            facebook: "ଫେସବୁକରେ ଶେୟାର କରନ୍ତୁ",
+            twitter: "ଟ୍ୱିଟରରେ ଶେୟାର କରନ୍ତୁ",
+            whatsapp: "ହ୍ୱାଟସ୍‌ଆପରେ ଶେୟାର କରନ୍ତୁ",
+          },
+          footer: {
+            about: "ବିଷୟରେ",
+            contact: "ଯୋଗାଯୋଗ",
+            privacy: "ଗୋପନୀୟତା ନୀତି",
+            terms: "ସେବା ସର୍ତ୍ତାବଳୀ",
+            copyright:
+              "© 2025 ଓଡ଼ିଶା ହେରିଟେଜ୍ ଏକ୍ସପ୍ଲୋରର। ସମସ୍ତ ଅଧିକାର ସଂରକ୍ଷିତ।",
+          },
+          search: {
+            placeholder: "ଖୋଜନ୍ତୁ...",
+          },
+          install: {
+            button: "📱 ଆପ୍ ଇନଷ୍ଟଲ କରନ୍ତୁ",
+          },
+          modal: {
+            explore3d: "3D ରେ ଦେଖନ୍ତୁ",
+            share: "ଏହି ଐତିହ୍ୟ ସ୍ଥାନକୁ ଶେୟାର କରନ୍ତୁ",
+          },
+        },
+      };
+
+      // Initialize the application
+      function initApp() {
+        app.translations = translations;
+        app.heritageData = sampleHeritageData;
+        app.blogData = sampleBlogData;
+
+        // Register service worker
+        if ("serviceWorker" in navigator) {
+          registerServiceWorker();
+        }
+
+        // Initialize PWA install
+        initPWAInstall();
+
+        // Load saved language preference
+        const savedLanguage = localStorage.getItem("preferredLanguage") || "en";
+        app.currentLanguage = savedLanguage;
+        document.getElementById("languageSwitcher").value = savedLanguage;
+
+        // Initialize components
+        initNavigation();
+        initSearch();
+        initLanguageSwitcher();
+        renderHeritageCards();
+        renderBlogCards();
+        updateLanguage();
+        initScrollEffects();
+
+        // Hide loading spinner
+        setTimeout(() => {
+          document.getElementById("loading").style.display = "none";
+        }, 1000);
+      }
+
+      // Service Worker Registration
+      async function registerServiceWorker() {
+        try {
+          // Create service worker content dynamically
+          const swContent = `
+                      const CACHE_NAME = 'odisha-heritage-v1';
+                      const urlsToCache = [
+                          '/',
+                          'style.css',
+                          'script.js',
+                          'manifest.json'
+                      ];
+
+                      self.addEventListener('install', event => {
+                          event.waitUntil(
+                              caches.open(CACHE_NAME)
+                                  .then(cache => cache.addAll(urlsToCache))
+                          );
+                      });
+
+                      self.addEventListener('fetch', event => {
+                          event.respondWith(
+                              caches.match(event.request)
+                                  .then(response => {
+                                      return response || fetch(event.request);
+                                  }
+                              )
+                          );
+                      });
+                  `;
+
+          const swBlob = new Blob([swContent], {
+            type: "application/javascript",
+          });
+          const swURL = URL.createObjectURL(swBlob);
+
+          await navigator.serviceWorker.register(swURL);
+          console.log("Service Worker registered successfully");
+        } catch (error) {
+          console.log("Service Worker registration failed:", error);
+        }
+      }
+
+      // PWA Installation
+      function initPWAInstall() {
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          app.deferredPrompt = e;
+          document.getElementById("installBtn").classList.remove("hidden");
+        });
+
+        document
+          .getElementById("installBtn")
+          .addEventListener("click", async () => {
+            if (app.deferredPrompt) {
+              app.deferredPrompt.prompt();
+              const result = await app.deferredPrompt.choiceResult;
+              if (result.outcome === "accepted") {
+                document.getElementById("installBtn").classList.add("hidden");
+              }
+              app.deferredPrompt = null;
+            }
+          });
+      }
+
+      // Navigation
+      function initNavigation() {
+        const mobileMenu = document.getElementById("mobileMenu");
+        const navLinks = document.getElementById("navLinks");
+
+        mobileMenu.addEventListener("click", () => {
+          navLinks.classList.toggle("active");
+        });
+
+        // Close mobile menu when clicking on a link
+        navLinks.addEventListener("click", (e) => {
+          if (e.target.tagName === "A") {
+            navLinks.classList.remove("active");
+          }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute("href"));
+            if (target) {
+              target.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }
+          });
+        });
+      }
+
+      // Search functionality
+      function initSearch() {
+        const searchBox = document.getElementById("searchBox");
+
+        searchBox.addEventListener("input", (e) => {
+          app.searchTerm = e.target.value.toLowerCase();
+          renderHeritageCards();
+          renderBlogCards();
+        });
+      }
+
+      // Language Switcher
+      function initLanguageSwitcher() {
+        const languageSwitcher = document.getElementById("languageSwitcher");
+
+        languageSwitcher.addEventListener("change", (e) => {
+          app.currentLanguage = e.target.value;
+          localStorage.setItem("preferredLanguage", app.currentLanguage);
+          updateLanguage();
+        });
+      }
+
+      // Update language content
+      function updateLanguage() {
+        const elements = document.querySelectorAll("[data-key]");
+        elements.forEach((element) => {
+          const key = element.dataset.key;
+          const translation = getNestedProperty(
+            app.translations[app.currentLanguage],
+            key
+          );
+          if (translation) {
+            element.textContent = translation;
+          }
+        });
+
+        // Update placeholders
+        const placeholderElements = document.querySelectorAll(
+          "[data-key-placeholder]"
+        );
+        placeholderElements.forEach((element) => {
+          const key = element.dataset.keyPlaceholder;
+          const translation = getNestedProperty(
+            app.translations[app.currentLanguage],
+            key
+          );
+          if (translation) {
+            element.placeholder = translation;
+          }
+        });
+
+        // Re-render cards with new language
+        renderHeritageCards();
+        renderBlogCards();
+      }
+
+      // Utility function to get nested object property
+      function getNestedProperty(obj, path) {
+        return path.split(".").reduce((o, p) => o && o[p], obj);
+      }
+
+      // Render Heritage Cards
+      function renderHeritageCards() {
+        const grid = document.getElementById("heritageGrid");
+        const filteredData = app.heritageData.filter((site) => {
+          const title = site.title[app.currentLanguage].toLowerCase();
+          const description =
+            site.description[app.currentLanguage].toLowerCase();
+          return (
+            title.includes(app.searchTerm) ||
+            description.includes(app.searchTerm)
+          );
+        });
+
+        grid.innerHTML = filteredData
+          .map(
+            (site) => `
+                  <div class="heritage-card fade-in" onclick="openHeritageModal(${
+                    site.id
+                  })">
+                      <img src="${site.image}" alt="${
+              site.title[app.currentLanguage]
+            }" loading="lazy">
+                      <div class="card-content">
+                          <h3>${site.title[app.currentLanguage]}</h3>
+                          <p>${site.description[app.currentLanguage]}</p>
+                      </div>
+                  </div>
+              `
+          )
+          .join("");
+      }
+
+      // Render Blog Cards
+      function renderBlogCards() {
+        const grid = document.getElementById("blogGrid");
+        const filteredData = app.blogData.filter((article) => {
+          const title = article.title[app.currentLanguage].toLowerCase();
+          const excerpt = article.excerpt[app.currentLanguage].toLowerCase();
+          return (
+            title.includes(app.searchTerm) || excerpt.includes(app.searchTerm)
+          );
+        });
+
+        grid.innerHTML = filteredData
+          .map(
+            (article) => `
+                  <div class="blog-card fade-in">
+                      <img src="${article.image}" alt="${
+              article.title[app.currentLanguage]
+            }" loading="lazy">
+                      <div class="blog-content">
+                          <div class="blog-meta">By ${
+                            article.author
+                          } • ${formatDate(article.date)}</div>
+                          <h3 class="blog-title">${
+                            article.title[app.currentLanguage]
+                          }</h3>
+                          <p class="blog-excerpt">${
+                            article.excerpt[app.currentLanguage]
+                          }</p>
+                      </div>
+                  </div>
+              `
+          )
+          .join("");
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString(
+          app.currentLanguage === "en"
+            ? "en-US"
+            : app.currentLanguage === "hi"
+            ? "hi-IN"
+            : "or-IN"
+        );
+      }
+
+      // Open Heritage Modal
+      function openHeritageModal(id) {
+        const site = app.heritageData.find((s) => s.id === id);
+        if (!site) return;
+
+        const modal = document.getElementById("heritageModal");
+        const modalBody = document.getElementById("modalBody");
+
+        modalBody.innerHTML = `
+                  <h2>${site.title[app.currentLanguage]}</h2>
+                  <p style="margin-bottom: 1rem; color: var(--gray-color);">${
+                    site.description[app.currentLanguage]
+                  }</p>
+                  
+                  <div class="model-viewer-container">
+                      <model-viewer 
+                          src="${site.modelUrl}" 
+                          alt="${site.title[app.currentLanguage]} 3D Model"
+                          auto-rotate 
+                          camera-controls 
+                          loading="lazy"
+                          reveal="auto"
+                          style="background-color: #f0f0f0;">
+                          <div slot="progress-bar" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                              <div class="spinner"></div>
+                          </div>
+                      </model-viewer>
+                  </div>
+                  
+                  <div style="margin-top: 1rem;">
+                      <h3 data-key="modal.explore3d">${
+                        app.translations[app.currentLanguage].modal.explore3d
+                      }</h3>
+                      <p style="color: var(--gray-color); margin-bottom: 1rem;">Use your mouse to rotate and zoom the 3D model. On mobile, use touch gestures.</p>
+                  </div>
+                  
+                  <div style="margin-top: 2rem;">
+                      <h4 data-key="modal.share">${
+                        app.translations[app.currentLanguage].modal.share
+                      }</h4>
+                      <div class="social-share" style="margin-top: 1rem;">
+                          <a href="#" class="social-btn facebook" onclick="shareHeritage('facebook', ${id})">
+                              📘 Facebook
+                          </a>
+                          <a href="#" class="social-btn twitter" onclick="shareHeritage('twitter', ${id})">
+                              🐦 Twitter
+                          </a>
+                          <a href="#" class="social-btn whatsapp" onclick="shareHeritage('whatsapp', ${id})">
+                              📱 WhatsApp
+                          </a>
+                      </div>
+                  </div>
+              `;
+
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      // Close Modal
+      function closeModal() {
+        const modal = document.getElementById("heritageModal");
+        modal.classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      // Modal event listeners
+      document
+        .getElementById("modalClose")
+        .addEventListener("click", closeModal);
+      document
+        .getElementById("heritageModal")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "heritageModal") {
+            closeModal();
+          }
+        });
+
+      // Social Sharing Functions
+      function shareOn(platform) {
+        const url = window.location.href;
+        const title = "Odisha Heritage Explorer - Discover Ancient Treasures";
+        const text =
+          "Explore Odisha's rich heritage through immersive 3D experiences!";
+
+        shareContent(platform, url, title, text);
+      }
+
+      function shareHeritage(platform, id) {
+        const site = app.heritageData.find((s) => s.id === id);
+        const url = window.location.href;
+        const title = site.title[app.currentLanguage];
+        const text = `Check out ${title} in 3D! ${
+          site.description[app.currentLanguage]
+        }`;
+
+        shareContent(platform, url, title, text);
+      }
+
+      function shareContent(platform, url, title, text) {
+        let shareUrl = "";
+
+        switch (platform) {
+          case "facebook":
+            shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+              url
+            )}`;
+            break;
+          case "twitter":
+            shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
+              url
+            )}&text=${encodeURIComponent(text)}`;
+            break;
+          case "whatsapp":
+            shareUrl = `https://wa.me/?text=${encodeURIComponent(
+              text + " " + url
+            )}`;
+            break;
+        }
+
+        if (shareUrl) {
+          window.open(shareUrl, "_blank", "width=600,height=400");
+        }
+      }
+
+      // Scroll Effects
+      function initScrollEffects() {
+        const navbar = document.getElementById("navbar");
+
+        window.addEventListener("scroll", () => {
+          if (window.scrollY > 100) {
+            navbar.classList.add("scrolled");
+          } else {
+            navbar.classList.remove("scrolled");
+          }
+        });
+
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = "running";
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+          }
+        );
+
+        // Observe elements for animation
+        document
+          .querySelectorAll(".heritage-card, .blog-card")
+          .forEach((el) => {
+            observer.observe(el);
+          });
+      }
+
+      // Keyboard navigation support
+      document.addEventListener("keydown", (e) => {
+        // Close modal with Escape key
+        if (e.key === "Escape") {
+          closeModal();
+        }
+
+        // Quick language switch with Alt + L
+        if (e.altKey && e.key === "l") {
+          e.preventDefault();
+          const switcher = document.getElementById("languageSwitcher");
+          const currentIndex = Array.from(switcher.options).findIndex(
+            (option) => option.value === app.currentLanguage
+          );
+          const nextIndex = (currentIndex + 1) % switcher.options.length;
+          switcher.selectedIndex = nextIndex;
+          switcher.dispatchEvent(new Event("change"));
+        }
+      });
+
+      // Initialize app when DOM is loaded
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+
+      // Create and inject manifest.json content
+      const manifestContent = {
+        name: "Odisha Heritage Explorer",
+        short_name: "OdishaHeritage",
+        description:
+          "Explore the rich heritage of Odisha through interactive 3D models",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#FFFFFF",
+        theme_color: "#FF6B35",
+        orientation: "portrait-primary",
+        icons: [
+          {
+            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23FF6B35' width='192' height='192'/><text x='96' y='96' text-anchor='middle' dy='0.35em' font-size='80' fill='white'>🏛️</text></svg>",
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable",
+          },
+          {
+            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23FF6B35' width='512' height='512'/><text x='256' y='256' text-anchor='middle' dy='0.35em' font-size='200' fill='white'>🏛️</text></svg>",
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable",
+          },
+        ],
+      };
+
+      // Inject manifest as blob URL
+      const manifestBlob = new Blob(
+        [JSON.stringify(manifestContent, null, 2)],
+        { type: "application/json" }
+      );
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      document.querySelector('link[rel="manifest"]').href = manifestURL;
+
+      // Error handling for offline functionality
+      window.addEventListener("online", () => {
+        console.log("Application is online");
+        // You could show a notification here
+      });
+
+      window.addEventListener("offline", () => {
+        console.log("Application is offline");
+        // You could show a notification here
+      });
+    </script>
+  </body>
+</html>
